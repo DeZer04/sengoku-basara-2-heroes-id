@@ -320,25 +320,33 @@ function runPatch(sink) {
     let w;
     try { w = new Worker('wii/worker.js'); }
     catch (_) { reject(new Error('Browser ini tidak bisa menjalankan Web Worker.')); return; }
-    let chain = Promise.resolve(), done = false;
+    // failed: stop, abort the output. finished: the worker has sent everything, but chunks may still be queued
+    // here (it runs up to 48 MB ahead of the writes): they are all written before the output is closed. (Before,
+    // one 'done' flag did both, so the chunks still queued at the end were skipped: an ISO cut short, mostly on the
+    // desktop path where writes lag behind.)
+    let chain = Promise.resolve(), failed = false, finished = false;
     const fail = err => {
-      if (done) return; done = true; w.terminate();
+      if (failed) return; failed = true; w.terminate();
       chain.finally(() => { try { sink.abort(err); } catch (_) {} });
       reject(err);
     };
     w.onerror = e => fail(new Error('Gagal menjalankan patcher' + (e.message ? ' (' + e.message + ')' : '') + '. Muat ulang halaman lalu coba lagi.'));
     w.onmessage = e => {
       const d = e.data;
-      if (!d || done) return;
+      if (!d || failed || finished) return;
       if (d.type === 'chunk') {
         const b = d.bytes;
-        chain = chain.then(async () => { if (done) return; await sink.write(b); w.postMessage({ type: 'ack', n: b.length }); })
+        chain = chain.then(async () => { if (failed) return; await sink.write(b); w.postMessage({ type: 'ack', n: b.length }); })
           .catch(err => fail(new Error('Gagal menulis ISO (' + (err && err.message || err) + '). Unduhan dibatalkan atau ruang penyimpanan penuh?')));
       } else if (d.type === 'progress') prog(d.f);
       else if (d.type === 'stage') stage(d.text);
       else if (d.type === 'threads') $('mode').textContent = $('mode').textContent.replace(/ · \d+ worker$/, '') + ` · ${d.n} worker`;
       else if (d.type === 'error') fail(new Error(d.message));
-      else if (d.type === 'done') { done = true; chain.then(() => { w.terminate(); return sink.close(); }).then(resolve, reject); }
+      else if (d.type === 'done') {
+        finished = true;
+        chain.then(async () => { if (failed) return; w.terminate(); await sink.close(); })
+          .then(() => { if (!failed) resolve(); }, err => fail(new Error('Gagal menutup ISO (' + (err && err.message || err) + ').')));
+      }
     };
     w.postMessage({ type: 'start', game: rvz, key: kind === 'iso' ? COMMON_KEY : null, patch, threads: threads() });
   });
