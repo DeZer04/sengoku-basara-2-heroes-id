@@ -288,6 +288,13 @@
                 "family": "full",
                 "version": "1.3.1",
                 "tmd": "092e919e4f70cea1"
+              },
+              {
+                "id": "full-1.3.2",
+                "label": "ISO Full Patch Indo v1.3.2",
+                "family": "full",
+                "version": "1.3.2",
+                "tmd": "ed9d6bf6e44bd784"
               }
             ]
           },
