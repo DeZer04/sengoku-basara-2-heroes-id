@@ -237,6 +237,15 @@
               "fullSource": "dump asli (RVZ dari Dolphin atau ISO), atau ISO Wii Indonesia versi mana pun (sekaligus memperbaikinya)",
               "updater": "basara2_wii_id_v(.+)_to_v{v}\\.patch",
               "out": "Sengoku Basara 2 Heroes (Wii) [Indonesia v{v}].iso"
+            },
+            {
+              "id": "desc",
+              "label": "Hanya deskripsi item",
+              "about": "Game tetap berbahasa Jepang; hanya 494 deskripsi item yang diterjemahkan. Hasilnya ISO 4,43 GB (di atas 4 GB: jangan simpan di FAT32).",
+              "full": "basara2_wii_id_v{v}_deskripsi_item.patch",
+              "fullSource": "dump asli (RVZ dari Dolphin atau ISO), belum pernah dipatch",
+              "updater": "basara2_wii_id_v(.+)_to_v{v}_deskripsi_item\\.patch",
+              "out": "Sengoku Basara 2 Heroes (Wii) [Indonesia v{v} Deskripsi Item].iso"
             }
           ]
         }
